@@ -1,0 +1,528 @@
+:root {
+  --ps-blue: #005cb9;
+  --ps-blue-dark: #002b66;
+  --ps-red: #e31b23;
+  --ps-silver: #dbe4ee;
+  --ps-yellow: #ffd400;
+  --ps-cyan: #57e2ff;
+  --ps-ink: #081226;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #6ec6ff;
+  font-family: "Impact", "Arial Black", "Trebuchet MS", sans-serif;
+  color: #ffffff;
+  touch-action: none;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Subtle PS1 CRT Scanline & Vignette */
+.crt-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.11) 50%
+    ),
+    radial-gradient(
+      circle at center,
+      transparent 65%,
+      rgba(0, 12, 36, 0.32) 100%
+    );
+  background-size: 100% 4px, 100% 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Retro Arcade Button */
+.arcade-btn {
+  cursor: pointer;
+  border: 3px solid #ffffff;
+  background: linear-gradient(180deg, #1b78e8 0%, #00439c 60%, #002a66 100%);
+  color: #ffffff;
+  font-family: "Impact", "Arial Black", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow:
+    0 5px 0 #081226,
+    0 8px 18px rgba(0, 0, 0, 0.45);
+  text-shadow:
+    -2px -2px 0 #081226,
+    2px -2px 0 #081226,
+    -2px 2px 0 #081226,
+    2px 2px 0 #081226;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.arcade-btn:hover {
+  filter: brightness(1.12);
+}
+
+.arcade-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #081226,
+    0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Sound Toggle */
+.sound-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #2e4873 0%, #152542 100%);
+}
+
+.sound-btn.muted {
+  background: linear-gradient(180deg, #75222b 0%, #441017 100%);
+  border-color: #ff99a0;
+}
+
+/* In-Game HUD */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hud-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 18px;
+  background: rgba(6, 20, 48, 0.72);
+  border: 3px solid #dbe4ee;
+  border-radius: 8px;
+  box-shadow: 5px 5px 0 rgba(8, 18, 38, 0.85);
+  min-width: 220px;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.hud-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  color: var(--ps-cyan);
+  text-shadow: 2px 2px 0 #081226;
+}
+
+.hud-value {
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: #ffffff;
+  text-shadow:
+    -2px -2px 0 #081226,
+    2px -2px 0 #081226,
+    -2px 2px 0 #081226,
+    2px 2px 0 #081226,
+    3px 3px 0 #000000;
+}
+
+#hud-score {
+  color: var(--ps-yellow);
+}
+
+/* Mini Retro Can Icon in HUD */
+.can-icon {
+  display: inline-flex;
+  flex-direction: column;
+  width: 12px;
+  height: 18px;
+  border: 2px solid #081226;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 1px 1px 0 #ffffff;
+}
+
+.can-top {
+  height: 3px;
+  background: #dbe4ee;
+}
+
+.can-red {
+  height: 5px;
+  background: var(--ps-red);
+}
+
+.can-white {
+  height: 3px;
+  background: #ffffff;
+}
+
+.can-blue {
+  flex: 1;
+  background: var(--ps-blue);
+}
+
+.hud-banner {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%) skewX(-12deg);
+  padding: 10px 26px;
+  background: linear-gradient(90deg, var(--ps-red), #ff7b00);
+  border: 3px solid #ffffff;
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: var(--ps-yellow);
+  text-shadow: 3px 3px 0 #081226;
+  box-shadow: 6px 6px 0 #081226;
+  animation: bannerPop 0.9s ease-out forwards;
+}
+
+@keyframes bannerPop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) skewX(-12deg) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-50%) skewX(-12deg) scale(1.1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(-50%) skewX(-12deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) skewX(-12deg) translateY(-16px);
+  }
+}
+
+/* Overlay Screens (Start & Game Over) */
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 42, 102, 0.38) 0%,
+    rgba(4, 14, 34, 0.72) 100%
+  );
+}
+
+.title-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-4deg) skewX(-6deg);
+  text-align: center;
+}
+
+.title-badge {
+  background: var(--ps-red);
+  color: #ffffff;
+  padding: 4px 14px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  border: 2px solid #ffffff;
+  box-shadow: 3px 3px 0 #081226;
+  margin-bottom: 8px;
+}
+
+.game-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.9;
+  font-size: clamp(46px, 8vw, 84px);
+  letter-spacing: 3px;
+  text-shadow:
+    -3px -3px 0 #081226,
+    3px -3px 0 #081226,
+    -3px 3px 0 #081226,
+    3px 3px 0 #081226,
+    0 8px 0 #001b44,
+    0 14px 24px rgba(0, 0, 0, 0.55);
+}
+
+.title-pepsi {
+  background: linear-gradient(180deg, #ffffff 0%, #c6d9f1 45%, #57b5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #ffffff;
+  -webkit-text-stroke: 2px #081226;
+}
+
+.title-runner {
+  color: var(--ps-yellow);
+  -webkit-text-stroke: 2px #081226;
+}
+
+.title-ps1 {
+  align-self: flex-end;
+  font-size: clamp(22px, 3.6vw, 34px);
+  color: #ffffff;
+  background: var(--ps-blue);
+  border: 3px solid #ffffff;
+  padding: 3px 12px;
+  margin-top: 6px;
+  box-shadow: 4px 4px 0 #081226;
+  text-shadow: 2px 2px 0 #081226;
+}
+
+.high-score-pill {
+  background: rgba(8, 18, 38, 0.85);
+  border: 2px solid var(--ps-silver);
+  border-radius: 999px;
+  padding: 6px 20px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--ps-yellow);
+  box-shadow: 0 4px 0 #081226;
+}
+
+.start-btn {
+  padding: 14px 34px;
+  font-size: clamp(20px, 3vw, 26px);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ff3a42 0%, #cc1119 60%, #8e060d 100%);
+}
+
+.pulse-flash {
+  animation: arcadePulse 1.15s infinite ease-in-out;
+}
+
+@keyframes arcadePulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.05);
+    filter: brightness(1.18);
+  }
+}
+
+.controls-card {
+  background: rgba(6, 20, 48, 0.85);
+  border: 3px solid var(--ps-silver);
+  border-radius: 10px;
+  padding: 14px 20px;
+  box-shadow: 6px 6px 0 #081226;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+}
+
+.controls-title {
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  color: var(--ps-cyan);
+  margin-bottom: 10px;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  text-align: left;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.control-item span {
+  color: #e8f1ff;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: 900;
+  color: #081226;
+  background: #dbe4ee;
+  border: 2px solid #ffffff;
+  border-bottom-width: 4px;
+  border-radius: 4px;
+}
+
+.touch-hint {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(219, 228, 238, 0.35);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  color: var(--ps-yellow);
+  font-weight: 700;
+}
+
+/* Game Over Card */
+.gameover-card {
+  width: min(440px, 94vw);
+  background: rgba(6, 20, 48, 0.92);
+  border: 4px solid #ffffff;
+  border-radius: 12px;
+  padding: 24px 26px;
+  box-shadow: 8px 8px 0 #081226;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.gameover-header {
+  font-size: clamp(36px, 6vw, 50px);
+  letter-spacing: 3px;
+  color: var(--ps-red);
+  transform: skewX(-8deg);
+  text-shadow:
+    -2px -2px 0 #ffffff,
+    2px -2px 0 #ffffff,
+    -2px 2px 0 #ffffff,
+    2px 2px 0 #ffffff,
+    5px 5px 0 #081226;
+}
+
+.new-record {
+  background: var(--ps-yellow);
+  color: #081226;
+  padding: 4px 14px;
+  border-radius: 4px;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  border: 2px solid #ffffff;
+  animation: arcadePulse 0.8s infinite;
+}
+
+.stats-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 2px solid rgba(219, 228, 238, 0.35);
+  border-radius: 8px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-row.divider-top {
+  padding-top: 10px;
+  border-top: 2px dashed rgba(219, 228, 238, 0.35);
+}
+
+.stat-name {
+  font-size: 15px;
+  letter-spacing: 1.2px;
+  color: #c6d9f1;
+}
+
+.stat-val {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #081226;
+}
+
+.accent-yellow {
+  color: var(--ps-yellow);
+}
+
+.accent-cyan {
+  color: var(--ps-cyan);
+}
+
+.accent-gold {
+  color: #ffae00;
+}
+
+@media (max-width: 600px) {
+  .hud-panel {
+    top: 10px;
+    left: 10px;
+    padding: 8px 12px;
+    min-width: 170px;
+  }
+
+  .hud-label {
+    font-size: 12px;
+  }
+
+  .hud-value {
+    font-size: 17px;
+  }
+
+  .sound-btn {
+    top: 10px;
+    right: 10px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .controls-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

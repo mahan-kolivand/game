@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PEPSI RUNNER PS1</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Subtle PS1 CRT scanline & vignette overlay -->
+    <div class="crt-overlay" aria-hidden="true"></div>
+
+    <!-- Top-right Sound Toggle (always accessible) -->
+    <button id="sound-toggle" class="arcade-btn sound-btn" type="button" aria-label="Toggle Sound">
+      <span id="sound-icon">🔊</span>
+      <span id="sound-label">SFX ON</span>
+    </button>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-panel">
+        <div class="hud-row">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">000000</span>
+        </div>
+        <div class="hud-row">
+          <span class="hud-label can-badge">
+            <span class="can-icon" aria-hidden="true">
+              <span class="can-top"></span>
+              <span class="can-red"></span>
+              <span class="can-white"></span>
+              <span class="can-blue"></span>
+            </span>
+            CANS
+          </span>
+          <span id="hud-cans" class="hud-value">0</span>
+        </div>
+        <div class="hud-row">
+          <span class="hud-label">SPEED</span>
+          <span id="hud-speed" class="hud-value">42 KM/H</span>
+        </div>
+      </div>
+
+      <div id="hud-banner" class="hud-banner hidden">SPEED UP!</div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="overlay-screen">
+      <div class="title-stack">
+        <div class="title-badge">PS1 ARCADE EDITION</div>
+        <h1 class="game-title">
+          <span class="title-pepsi">PEPSI</span>
+          <span class="title-runner">RUNNER</span>
+          <span class="title-ps1">PS1</span>
+        </h1>
+      </div>
+
+      <div class="high-score-pill">
+        HIGH SCORE: <span id="start-highscore">0</span>
+      </div>
+
+      <button id="start-btn" class="arcade-btn start-btn pulse-flash" type="button">
+        PRESS START / SPACE
+      </button>
+
+      <div class="controls-card">
+        <div class="controls-title">CONTROLS</div>
+        <div class="controls-grid">
+          <div class="control-item"><kbd>A</kbd> / <kbd>←</kbd> <span>LEFT LANE</span></div>
+          <div class="control-item"><kbd>D</kbd> / <kbd>→</kbd> <span>RIGHT LANE</span></div>
+          <div class="control-item"><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>SPACE</kbd> <span>JUMP</span></div>
+          <div class="control-item"><kbd>S</kbd> / <kbd>↓</kbd> <span>SLIDE / DUCK</span></div>
+        </div>
+        <div class="touch-hint">MOBILE: SWIPE LEFT / RIGHT / UP / DOWN</div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+      <div class="gameover-card">
+        <div class="gameover-header">WIPEOUT!</div>
+        <div id="new-record-badge" class="new-record hidden">★ NEW HIGH SCORE! ★</div>
+
+        <div class="stats-list">
+          <div class="stat-row">
+            <span class="stat-name">FINAL SCORE</span>
+            <span id="final-score" class="stat-val accent-yellow">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">DISTANCE</span>
+            <span id="final-distance" class="stat-val">0 M</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">CANS COLLECTED</span>
+            <span id="final-cans" class="stat-val accent-cyan">0</span>
+          </div>
+          <div class="stat-row divider-top">
+            <span class="stat-name">HIGH SCORE</span>
+            <span id="final-highscore" class="stat-val accent-gold">0</span>
+          </div>
+        </div>
+
+        <button id="restart-btn" class="arcade-btn start-btn pulse-flash" type="button">
+          RETRY / SPACE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
